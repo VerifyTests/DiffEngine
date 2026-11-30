@@ -35,14 +35,9 @@ sealed class ViewerForm : HeadForm
     /// Docked on the surface rather than parented to the canvas, which leaves every one of the
     /// canvas's own measurements alone — it is simply a little narrower.
     /// </summary>
-    readonly VScrollBar scrollBar = new()
+    readonly PaletteScrollBar scrollBar = new(() => Palette.ScrollBar)
     {
-        Dock = DockStyle.Right,
-        Minimum = 0,
-        SmallChange = 1,
-        // Tab is mapped to the next queue item, so focus never reaches this anyway, and a focused
-        // scrollbar eating the arrow keys would be two scroll models fighting.
-        TabStop = false
+        Dock = DockStyle.Right
     };
 
     /// <summary>
@@ -151,24 +146,7 @@ sealed class ViewerForm : HeadForm
         Surface.Controls.Add(footer);
         Controls.Add(Surface);
 
-        // Scroll rather than ValueChanged, which also fires for this class's own model driven
-        // assignment and would turn every wheel notch into a round trip fighting the clamp.
-        scrollBar.Scroll += (_, e) =>
-        {
-            scrollTo = e.NewValue;
-            // Every part of the bar is tracked in its own modal loop, from the press until the
-            // release: an arrow or the trough held down as much as the thumb dragged, which was
-            // the only one this entered for, so holding an arrow moved nothing until it was let
-            // go. EndScroll is what the bar sends as that loop ends, whichever part it was, and
-            // ThumbPosition comes just ahead of it.
-            if (e.Type is ScrollEventType.ThumbPosition or ScrollEventType.EndScroll)
-            {
-                ExitModal();
-                return;
-            }
-
-            EnterModal();
-        };
+        scrollBar.Scrolled += _ => scrollTo = _;
 
         canvas.QueueItemClicked += _ => discrete.Enqueue(new(QueueItem: _));
         canvas.QueueItemRightClicked += (row, point) =>
@@ -436,16 +414,7 @@ sealed class ViewerForm : HeadForm
     void ApplyScroll(Screen screen)
     {
         var visible = Math.Max(1, Math.Min(screen.Rows - ScreenBuilder.Chrome, screen.Left.Rows.Count));
-        var range = PaneScroll.For(screen.Left.TotalRows, visible, screen.Left.ScrollTop);
-        // Maximum first: lowering it clamps Value, and LargeChange is itself clamped to the range.
-        scrollBar.Maximum = range.Maximum;
-        scrollBar.LargeChange = range.LargeChange;
-        if (scrollBar.Value != range.Value)
-        {
-            // Only when it actually disagrees, so dragging the thumb is not fought by an
-            // assignment on every frame of the drag.
-            scrollBar.Value = range.Value;
-        }
+        scrollBar.Apply(screen.Left.TotalRows, visible, screen.Left.ScrollTop);
     }
 
     void ApplyMenu(Screen screen)

@@ -45,6 +45,8 @@ static class Palette
     /// </summary>
     public static readonly Color Selection = Color.FromArgb(55, 92, 130);
 
+    public static readonly ScrollBarPalette ScrollBar = new(Track: Filler, Part: Dim, Hot: Text);
+
     public static Color Foreground(RowKind kind) =>
         kind switch
         {

@@ -6,9 +6,8 @@
 /// three heads, and keeping it that way means the scroll amplification, the button lookup and the
 /// close-means-hide rule stay in one place. <c>DoEvents</c> is usually a smell, but the conditions
 /// that make it one are absent here: no modal dialogs, and session state already behind its own
-/// lock. user32's own modal loops - a scroll bar thumb being dragged, the window being moved or
-/// sized - do hold the thread inside DoEvents, and <see cref="ILoopHooks"/> is how frames keep
-/// coming while they do.
+/// lock. user32's own modal loops - the window being moved or sized - do hold the
+/// thread inside DoEvents, and <see cref="ILoopHooks"/> is how frames keep coming while they do.
 /// </para>
 /// </summary>
 sealed class FormsViewerWindow :

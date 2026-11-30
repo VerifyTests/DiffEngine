@@ -934,86 +934,122 @@ public class FormsHeadTests
     }
 
     /// <summary>
-    /// Press on the scrollbar thumb, drag, hold, drag again, release half a second later: real mouse
-    /// messages, posted to the bar. The one DoEvents that dispatches the press does not return until
-    /// the release, because the bar tracks the thumb in a modal loop of its own - so the frames the
-    /// panes follow the thumb by have to come from inside it.
-    /// <para>
-    /// A posted press alone is not enough: the bar looks at the button state and, finding it up,
-    /// ends the track at once. So this thread's own key state says the left button is down for the
-    /// length of the drag, which is what it says during a real one. Nothing outside this thread
-    /// sees that, and it is put back after.
-    /// </para>
+    /// The thumb dragged, by mouse messages posted to the bar. The panes follow it, and the press
+    /// holds the thread in no loop: the native bar's did, until the release, and frames had to be
+    /// run from inside it.
     /// </summary>
     [Test]
-    public Task DraggingTheThumbStillRunsFrames() =>
-        WithTheLeftButtonHeld(() => TrackTheBar(BarPart.Thumb));
-
-    /// <summary>
-    /// The arrow at the foot of the bar, pressed and held for half a second. user32 tracks that in
-    /// the loop it tracks the thumb in, sending a line down and then one for every repeat, and the
-    /// panes follow only if frames come from inside it. They were entered for the thumb alone, so
-    /// the panes stood still for as long as the arrow was held and jumped when it was let go.
-    /// </summary>
-    [Test]
-    public Task HoldingTheArrowStillRunsFrames() =>
-        WithTheLeftButtonHeld(() => TrackTheBar(BarPart.Arrow));
-
-    /// <summary>
-    /// The trough under the thumb, held: a page down and then one for every repeat, from the same
-    /// loop.
-    /// </summary>
-    [Test]
-    public Task HoldingTheTroughStillRunsFrames() =>
-        WithTheLeftButtonHeld(() => TrackTheBar(BarPart.Trough));
-
-    /// <summary>
-    /// A line down sent to the bar with no press behind it, and so with no EndScroll after it:
-    /// nothing is tracking, and the frames started for a loop that never was stop when the real
-    /// loop next presents.
-    /// </summary>
-    [Test]
-    public async Task AScrollWithNoEndStopsItsFramesAtTheNextPresent()
+    public async Task DraggingTheThumbScrollsThePanes()
     {
+        using var host = Scrollable(out var bar);
+        var press = Middle(bar, ScrollBarPart.Thumb);
+        PostMessage(bar.Handle, leftButtonDown, leftButtonFlag, Point(press.X, press.Y));
+        host.Frame();
+        PostMessage(bar.Handle, mouseMove, leftButtonFlag, Point(press.X, press.Y + 40));
+        host.Settle();
+        var dragged = host.State.ScrollTop;
+        PostMessage(bar.Handle, mouseMove, leftButtonFlag, Point(press.X, press.Y + 80));
+        host.Settle();
+        var further = host.State.ScrollTop;
+        PostMessage(bar.Handle, leftButtonUp, IntPtr.Zero, Point(press.X, press.Y + 80));
+        host.Settle();
+
+        await Assert.That(dragged).IsGreaterThan(0);
+        await Assert.That(further).IsGreaterThan(dragged);
+        await Assert.That(host.State.ScrollTop).IsEqualTo(further);
+        await Assert.That(bar.Value).IsEqualTo(further);
+    }
+
+    /// <summary>
+    /// The arrow, then the trough, pressed and held: each goes on scrolling the panes through the
+    /// loop's own frames until it is let go, and no longer.
+    /// </summary>
+    [Test]
+    [Arguments(ScrollBarPart.ForwardArrow)]
+    [Arguments(ScrollBarPart.AfterThumb)]
+    public async Task HoldingABarPartScrollsUntilItIsLetGo(ScrollBarPart part)
+    {
+        using var host = Scrollable(out var bar);
+        var press = Middle(bar, part);
+        PostMessage(bar.Handle, leftButtonDown, leftButtonFlag, Point(press.X, press.Y));
+        var tops = new HashSet<int>();
+        var clock = Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < 5000 && tops.Count < 4)
+        {
+            host.Frame();
+            tops.Add(host.State.ScrollTop);
+            Thread.Sleep(5);
+        }
+
+        PostMessage(bar.Handle, leftButtonUp, IntPtr.Zero, Point(press.X, press.Y));
+        host.Settle();
+        var released = host.State.ScrollTop;
+        clock.Restart();
+        while (clock.ElapsedMilliseconds < 500)
+        {
+            host.Frame();
+            Thread.Sleep(5);
+        }
+
+        await Assert.That(tops.Count).IsEqualTo(4);
+        await Assert.That(host.State.ScrollTop).IsEqualTo(released);
+    }
+
+    /// <summary>
+    /// A resize holds the thread in user32's own loop, and the panes are drawn from inside it. The
+    /// message that starts one, with no end after it: the frames it starts stop when the real loop
+    /// next presents.
+    /// </summary>
+    [Test]
+    public async Task AResizeRunsFramesUntilTheNextPresent()
+    {
+        var count = 0;
         using var form = new ViewerForm("title", 800, 600)
         {
-            Frame = () => ScreenBuilder.Build(Fixtures.File())
+            StartPosition = FormStartPosition.Manual,
+            Location = new(-4000, -2000),
+            ShowInTaskbar = false,
+            Parked = true,
+            Frame = () =>
+            {
+                count++;
+                return ScreenBuilder.Build(Fixtures.File());
+            }
         };
-        var bar = Field<VScrollBar>(form, "scrollBar");
+        form.Show();
         var frames = Field<System.Windows.Forms.Timer>(form, "modalFrames");
 
-        typeof(ScrollBar)
-            .GetMethod("OnScroll", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(bar, [new ScrollEventArgs(ScrollEventType.SmallIncrement, 1)]);
+        SendMessage(form.Handle, enterSizeMove, IntPtr.Zero, IntPtr.Zero);
         var entered = frames.Enabled;
+        var clock = Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < 5000 && count == 0)
+        {
+            Application.DoEvents();
+            Thread.Sleep(5);
+        }
+
         form.LoopReturned();
 
         await Assert.That(entered).IsTrue();
+        await Assert.That(count).IsGreaterThan(0);
         await Assert.That(frames.Enabled).IsFalse();
     }
 
-    enum BarPart
+    static FormHost Scrollable(out PaletteScrollBar bar)
     {
-        Thumb,
-        Arrow,
-        Trough
+        var host = new FormHost(Fixtures.File(Lines(400, 3), Lines(400)));
+        host.Settle();
+        bar = Field<PaletteScrollBar>(host.Form, "scrollBar");
+        return host;
     }
 
-    static async Task WithTheLeftButtonHeld(Func<Task> track)
+    static Point Middle(PaletteScrollBar bar, ScrollBarPart part)
     {
-        var keys = new byte[256];
-        GetKeyboardState(keys);
-        var saved = (byte[]) keys.Clone();
-        keys[1] = 0x80;
-        SetKeyboardState(keys);
-        try
-        {
-            await track();
-        }
-        finally
-        {
-            SetKeyboardState(saved);
-        }
+        var points = Enumerable.Range(0, bar.Height)
+            .Select(_ => new Point(bar.Width / 2, _))
+            .Where(_ => bar.Hit(_) == part)
+            .ToList();
+        return points[points.Count / 2];
     }
 
     /// <summary>
@@ -1031,106 +1067,9 @@ public class FormsHeadTests
         using var host = new FormHost(ViewerSession.EnqueueFile(SessionState.Start(ViewerMode.File), entry));
         host.Settle();
 
-        var bar = Field<VScrollBar>(host.Form, "scrollBar");
+        var bar = Field<PaletteScrollBar>(host.Form, "scrollBar");
         await Assert.That(ScreenBuilder.PaneRows(host.State)).IsEqualTo(ScreenBuilder.BodyRows(host.State) / 2);
-        await Assert.That(bar.LargeChange).IsEqualTo(ScreenBuilder.PaneRows(host.State));
-    }
-
-    static async Task TrackTheBar(BarPart part)
-    {
-        using var host = new FormHost(Fixtures.File(Lines(400, 3), Lines(400)));
-        host.Settle();
-        var bar = Field<VScrollBar>(host.Form, "scrollBar");
-        var info = new ScrollBarInfo
-        {
-            Size = Marshal.SizeOf<ScrollBarInfo>()
-        };
-        GetScrollBarInfo(bar.Handle, objectClient, ref info);
-        var x = bar.Width / 2;
-        // The arrow is a square at the foot of the bar, and the trough is what lies between the
-        // thumb and it
-        var arrowTop = bar.Height - info.LineButton;
-        var y = part switch
-        {
-            BarPart.Thumb => (info.ThumbTop + info.ThumbBottom) / 2,
-            BarPart.Arrow => arrowTop + info.LineButton / 2,
-            _ => (info.ThumbBottom + arrowTop) / 2
-        };
-        // Only the thumb is dragged. An arrow or the trough is held where it was pressed.
-        var (dragged, released) = part == BarPart.Thumb ? (y + 40, y + 80) : (y, y);
-
-        var clock = Stopwatch.StartNew();
-        var scrolls = new List<string>();
-        bar.Scroll += (_, e) => scrolls.Add($"{e.Type} {e.NewValue} at {clock.ElapsedMilliseconds}ms");
-        var filtered = 0;
-        HookProc filter = (code, wParam, lParam) =>
-        {
-            if (code == messageFilterScrollBar)
-            {
-                filtered++;
-            }
-
-            return CallNextHookEx(IntPtr.Zero, code, wParam, lParam);
-        };
-        var hook = SetWindowsHookEx(messageFilterHook, filter, IntPtr.Zero, GetCurrentThreadId());
-        var tops = new List<int>();
-        host.Form.Frame = () =>
-        {
-            host.Apply(host.Form.Drain());
-            var screen = ScreenBuilder.Build(host.State);
-            tops.Add(screen.Left.ScrollTop);
-            return screen;
-        };
-        var handle = bar.Handle;
-        var done = false;
-        var release = new Thread(() =>
-        {
-            Thread.Sleep(500);
-            PostMessage(handle, mouseMove, leftButtonFlag, Point(x, released));
-            Thread.Sleep(50);
-            PostMessage(handle, leftButtonUp, IntPtr.Zero, Point(x, released));
-            // Only if the bar never let go, so a failure here cannot hang the run.
-            for (var wait = 0; wait < 60 && !Volatile.Read(ref done); wait++)
-            {
-                Thread.Sleep(50);
-            }
-
-            if (!Volatile.Read(ref done))
-            {
-                PostMessage(handle, leftButtonUp, IntPtr.Zero, Point(x, released));
-                PostMessage(handle, cancelMode, IntPtr.Zero, IntPtr.Zero);
-            }
-        })
-        {
-            IsBackground = true
-        };
-
-        long pumped;
-        try
-        {
-            PostMessage(handle, leftButtonDown, leftButtonFlag, Point(x, y));
-            PostMessage(handle, mouseMove, leftButtonFlag, Point(x, dragged));
-            release.Start();
-            var pump = Stopwatch.StartNew();
-            Application.DoEvents();
-            pumped = pump.ElapsedMilliseconds;
-        }
-        finally
-        {
-            Volatile.Write(ref done, true);
-            release.Join();
-            UnhookWindowsHookEx(hook);
-            GC.KeepAlive(filter);
-        }
-
-        Console.WriteLine(
-            $"{part}: one DoEvents took {pumped}ms; scroll bar's own loop filtered {filtered} messages; " +
-            $"Scroll events: {string.Join(", ", scrolls)}; frames during it: {tops.Count}, scroll tops {string.Join(" ", tops.Distinct())}");
-        await Assert.That(tops.Count).IsGreaterThan(5);
-        await Assert.That(tops.Max()).IsGreaterThan(0);
-        // Left with the loop: frames that went on coming from the timer afterwards would be a
-        // second loop beside the real one
-        await Assert.That(Field<System.Windows.Forms.Timer>(host.Form, "modalFrames").Enabled).IsFalse();
+        await Assert.That(bar.MaxValue).IsEqualTo(ScreenBuilder.Build(host.State).Left.TotalRows - ScreenBuilder.PaneRows(host.State));
     }
 
     /// <summary>
@@ -1423,37 +1362,12 @@ public class FormsHeadTests
     const int leftButtonUp = 0x0202;
     const int rightButtonDown = 0x0204;
     const int rightButtonUp = 0x0205;
-    const int cancelMode = 0x001F;
     const int queryEndSession = 0x0011;
     const int endSession = 0x0016;
     static readonly IntPtr endSessionLogoff = new(unchecked((int) 0x80000000));
     static readonly IntPtr leftButtonFlag = new(1);
     static readonly IntPtr rightButtonFlag = new(2);
-    const int messageFilterHook = -1;
-    const int messageFilterScrollBar = 5;
-    const int objectClient = unchecked((int) 0xFFFFFFFC);
-
-    delegate IntPtr HookProc(int code, IntPtr wParam, IntPtr lParam);
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct ScrollBarInfo
-    {
-        public int Size;
-        public int BarLeft;
-        public int BarTop;
-        public int BarRight;
-        public int BarBottom;
-        public int LineButton;
-        public int ThumbTop;
-        public int ThumbBottom;
-        public int Reserved;
-        public int State0;
-        public int State1;
-        public int State2;
-        public int State3;
-        public int State4;
-        public int State5;
-    }
+    const int enterSizeMove = 0x0231;
 
     [DllImport("user32.dll")]
     static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
@@ -1464,31 +1378,10 @@ public class FormsHeadTests
     static extern int GetSystemMetricsForDpi(int index, uint dpi);
 
     [DllImport("user32.dll")]
-    static extern bool GetKeyboardState(byte[] state);
-
-    [DllImport("user32.dll")]
-    static extern bool SetKeyboardState(byte[] state);
-
-    [DllImport("user32.dll")]
     static extern bool PostMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
 
     [DllImport("user32.dll")]
     static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    static extern IntPtr SetWindowsHookEx(int hook, HookProc procedure, IntPtr module, uint thread);
-
-    [DllImport("user32.dll")]
-    static extern bool UnhookWindowsHookEx(IntPtr hook);
-
-    [DllImport("user32.dll")]
-    static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("kernel32.dll")]
-    static extern uint GetCurrentThreadId();
-
-    [DllImport("user32.dll")]
-    static extern bool GetScrollBarInfo(IntPtr window, int objectId, ref ScrollBarInfo info);
 
     /// <summary>
     /// A canvas in a real window, parked off screen and out of the taskbar, as PaneHitTests hosts

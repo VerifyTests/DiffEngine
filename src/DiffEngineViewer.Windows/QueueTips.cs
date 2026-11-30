@@ -7,8 +7,8 @@
 /// one is <see cref="QueueItem.Tooltip"/>'s business, decided once for all three heads.
 /// </para>
 /// <para>
-/// Its own type for the same reason <see cref="PaneScroll"/> is: what matters here is a state
-/// transition, and a transition can be tested where a window cannot.
+/// Its own type because what matters here is a state transition, and a transition can be tested
+/// where a window cannot.
 /// </para>
 /// </summary>
 sealed class QueueTips : IDisposable

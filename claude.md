@@ -239,8 +239,11 @@ the comment there about not caching "nothing staged" asks for.
   in the state. A spinner or a picture landing is a head's own business and redraws on its own.
 - Windows renders with **WinForms** and loads no native library. It is pumped through
   `Application.DoEvents` rather than `Application.Run`, so the shared loop stays shared. Only the
-  grid is owner drawn: the footer, the context menu, the pane scrollbar and the tooltips are real
-  controls, so they get the OS's keyboard handling, theming and screen reader support. The menu is
+  grid and the pane scrollbar are owner drawn: the footer, the context menu and the tooltips are
+  real controls, so they get the OS's keyboard handling, theming and screen reader support. The
+  scrollbar is PlatformHeads.WindowsForms' `PaletteScrollBar`, in `Palette.ScrollBar`, since the
+  Windows 11 theme draws no arrows on a native bar the pointer is not over, and a press on it holds
+  the thread in no loop. The menu is
   still projected from the same `Screen.Menu` the other heads draw. A pane's header too long for
   its pane is cut to whole cells with an ellipsis in the last, the left one a gap short of the
   right pane (`ViewerCanvas.HeaderShown`), as the Linux head's table cuts its own. A capture's
@@ -252,7 +255,7 @@ the comment there about not caching "nothing staged" asks for.
   `ImageCache`'s composite slot with pan out of the key, where it was scaled from full resolution
   on every paint, 50 ms for a 4000 by 3000 pair. Between half and full size nothing is kept, since
   the copy would cost up to the decoded picture again. Frames are handed over from inside user32's
-  own loop for every part of the scroll bar, not the thumb alone, and `Present` stops that timer.
+  own loop, a resize's or a move's, and `Present` stops that timer.
   An Alt chord is no command. A held key gives one accept or discard (the repeat flag, read in
   `ProcessCmdKey`, for what `ViewerSession.ChangesQueue` names), while navigation keeps its
   repeats. The form is a `HeadForm` from PlatformHeads.WindowsForms, which opens it where it was left, turns a close into a request, brings a maximised window back maximised, keeps frames coming inside user32's own loops (`ViewerForm.Frame` hands it `ModalFrame`), and idles in `WaitForFrame`: the loop waits there on the message queue and its `LoopWake` together, until input, a change of state or a window command, which `MessageHandler` and `OwnerLink.Commanded` set it for, and no longer than a frame while a spinner is up. It woke sixty times a second with nothing to do. A fix to any of that goes to PlatformHeads. The footer wraps its buttons, and
@@ -623,7 +626,7 @@ the comment there about not caching "nothing staged" asks for.
   `native/CMakeLists.txt`, `PlatformHeads`, `PlatformHeads.Core`, `PlatformHeads.Linux` (the
   Linux tray's), `PlatformHeads.Mac` (the macOS tray's) and `PlatformHeads.WindowsForms` in
   `Directory.Packages.props`, which move together, and the `PlatformHeads` package
-  in `native/swift/Package.swift`, all at 0.17.0. So is the native runtime under both heads' drawing: the C++
+  in `native/swift/Package.swift`, all at 0.18.1. So is the native runtime under both heads' drawing: the C++
   one `deview.cpp` calls as `ph::` (the window, GLFW's input as it happened, which frames are
   built and drawn, the renderer, the fonts and fontconfig, and the label helpers) and the Swift
   `PlatformHeadsMac` the AppKit head imports (`HeadWindow`, `EventPump`, `TerminateGuard`,
