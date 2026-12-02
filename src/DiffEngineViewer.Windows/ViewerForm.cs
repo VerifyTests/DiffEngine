@@ -146,7 +146,7 @@ sealed class ViewerForm : HeadForm
         Surface.Controls.Add(footer);
         Controls.Add(Surface);
 
-        scrollBar.Scrolled += _ => scrollTo = _;
+        scrollBar.Scrolled += _ => scrollTo = _.Value;
 
         canvas.QueueItemClicked += _ => discrete.Enqueue(new(QueueItem: _));
         canvas.QueueItemRightClicked += (row, point) =>
