@@ -130,7 +130,12 @@ static class Program
             Warn($"Could not listen on port {PiperClient.Port}, so moves and deletes from test runs will not reach the tray. {bindError!.Message}");
         }
 
-        var task = listener is null ? Task.CompletedTask : PiperServer.Serve(listener, tracker, cancel);
+        // On the pool, so its awaits capture no context. Started here it took the WinForms one,
+        // which the tray icon had already put on this thread, and Exit cancels it once
+        // Application.Run has stopped pumping and this thread is blocked in Main on the
+        // shutdown: the accept's cancellation was posted to that thread and never ran, so the
+        // tray never exited and its menu stayed on screen, frozen half drawn
+        var task = listener is null ? Task.CompletedTask : Task.Run(() => PiperServer.Serve(listener, tracker, cancel), Cancel.None);
 
         using var keyRegister = new KeyRegister(tray.Handle);
         ReBindKeys(settings, keyRegister, tracker, Warn);
