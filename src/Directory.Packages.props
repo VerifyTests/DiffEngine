@@ -9,16 +9,16 @@
     <PackageVersion Include="EmptyFiles" Version="8.20.1" />
     <PackageVersion Include="GeoConvert" Version="2.1.0" />
     <PackageVersion Include="MarkdownSnippets.MsBuild" Version="30.0.1" />
-    <PackageVersion Include="Morph" Version="1.36.0" />
+    <PackageVersion Include="Morph" Version="1.37.0" />
     <PackageVersion Include="Morph.PDFium" Version="1.7.0" />
-    <PackageVersion Include="Morph.Skia" Version="1.36.0" />
+    <PackageVersion Include="Morph.Skia" Version="1.37.0" />
     <!--
     Pinned with its Linux natives, which DiffEngineViewer.Documents references directly: SkiaSharp
     refuses a native library from another version, and the managed half arrives transitively
     through Morph.Skia, so without this the two could drift apart.
     -->
-    <PackageVersion Include="SkiaSharp" Version="4.158.0" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.0" />
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageVersion Include="PlatformHeads" Version="0.20.0" />
     <PackageVersion Include="PlatformHeads.Core" Version="0.20.0" />
     <PackageVersion Include="PlatformHeads.Linux" Version="0.20.0" />
