@@ -7,7 +7,7 @@
 /// </summary>
 // The variable is the test process's own, which every ps another test starts would inherit
 [NotInParallel]
-[RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+[RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
 public class PsColumnsTests
 {
     [Test]

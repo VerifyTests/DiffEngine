@@ -12,7 +12,7 @@ public class MoveSweepTests :
     /// let go of raises UnauthorizedAccessException.
     /// </summary>
     [Test]
-    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
     public async Task A_directory_that_cannot_be_removed_does_not_fail_the_move()
     {
         // The received file is two deep, and it is the middle directory that cannot be removed.

@@ -182,7 +182,7 @@ public class TrackerProcessImageTest :
     /// on looks like from here. On Windows the handle held means it cannot happen.
     /// </summary>
     [Test]
-    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
     public async Task AToolWhoseIdWasHandedOnIsNotEnded()
     {
         await using var tracker = new RecordingTracker();

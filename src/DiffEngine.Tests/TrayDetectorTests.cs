@@ -6,7 +6,7 @@
 public class TrayDetectorTests
 {
     [Test]
-    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
     public Task AListenerOnThePiperPortIsATray() =>
         HeldPort.AfterListening(
             IPAddress.Loopback,
@@ -19,7 +19,7 @@ public class TrayDetectorTests
     /// it again.
     /// </summary>
     [Test]
-    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
     public async Task ATableThatCannotBeReadIsNoTray()
     {
         var listener = new TcpListener(IPAddress.Loopback, 0);

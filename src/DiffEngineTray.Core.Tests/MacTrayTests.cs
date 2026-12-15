@@ -10,7 +10,7 @@ public class MacTrayTests
     /// a menu back as it was handed it. Needs no status bar, so it runs on the macOS CI job.
     /// </summary>
     [Test]
-    [RunOn(TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.MacOS)]
     public async Task TheLibraryRebuildsTheMenuItWasHanded()
     {
         StatusItemLibrary.Use("diffengine_tray");

@@ -23,7 +23,7 @@ public class InlineApplierUnixTests :
     /// </summary>
     [Test]
     // A symlink on Windows needs elevation or developer mode, so this cannot be arranged there.
-    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
     public async Task A_symlinked_source_is_followed_to_the_file_it_names()
     {
         var real = Path.Combine(directory, "Real.cs");
@@ -47,7 +47,7 @@ public class InlineApplierUnixTests :
     /// </summary>
     [Test]
     // A Unix file mode is not a thing Windows has.
-    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
     public async Task The_file_keeps_the_permissions_it_had()
     {
         var path = Path.Combine(directory, "Sample.cs");

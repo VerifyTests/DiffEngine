@@ -67,7 +67,7 @@ public class DiffToolLauncherTest :
     /// pair is ended and started again, which puts a window in front.
     /// </summary>
     [Test]
-    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
     public async Task AToolStillShowingThePairIsEndedAndStartedAgain()
     {
         await using var tracker = new RecordingTracker();
@@ -100,7 +100,7 @@ public class DiffToolLauncherTest :
     /// the tool on the move. That copy is left alone, and the tool is started.
     /// </summary>
     [Test]
-    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOs)]
+    [RunOn(TUnit.Core.Enums.OS.Linux | TUnit.Core.Enums.OS.MacOS)]
     public async Task AProcessNoLongerTheToolIsNotEnded()
     {
         await using var tracker = new RecordingTracker();
