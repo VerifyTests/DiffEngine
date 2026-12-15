@@ -267,7 +267,7 @@ DiffTools.UseOrder(DiffTool.Diffinity);
   * Use shell execute: True
   * Create no window: False
   * Environment variable for custom install location: `DiffEngine_Diffoniq`
-  * Supported binaries: .7z, .bmp, .docx, .epub, .gif, .jpg, .odt, .png, .pptx, .tif, .webp, .xlsx, .zip
+  * Supported binaries: .7z, .bmp, .docx, .epub, .gif, .jpeg, .jpg, .odt, .png, .pptx, .tif, .tiff, .webp, .xlsx, .zip
 
 #### Tool order:
 

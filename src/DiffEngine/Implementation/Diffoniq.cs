@@ -19,11 +19,13 @@ static partial class Implementation
                 ".docx",
                 ".epub",
                 ".gif",
+                ".jpeg",
                 ".jpg",
                 ".odt",
                 ".png",
                 ".pptx",
                 ".tif",
+                ".tiff",
                 ".webp",
                 ".xlsx",
                 ".zip"
