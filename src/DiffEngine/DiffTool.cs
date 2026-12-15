@@ -27,6 +27,7 @@ public enum DiffTool
     Meld,
     SublimeMerge,
     VisualDiffer,
+    Diffoniq,
     CodeCompare,
     VisualStudioCode,
     VisualStudio,

@@ -31,6 +31,7 @@ public static class Definitions
             Implementation.Meld(),
             Implementation.SublimeMerge(),
             Implementation.VisualDiffer(),
+            Implementation.Diffoniq(),
             Implementation.CodeCompare(),
             Implementation.VisualStudioCode(),
             Implementation.VisualStudio(),
