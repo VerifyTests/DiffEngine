@@ -426,6 +426,45 @@ DiffTools.UseOrder(DiffTool.Diffinity);
     * `%ProgramFiles(x86)%\Diffinity\Diffinity.exe`
     * `%PATH%Diffinity.exe`
 
+### [Diffoniq](https://diffoniq.com)
+
+  * Cost: Paid
+  * Is MDI: False
+  * Supports auto-refresh: False
+  * Supports text files: True
+  * Use shell execute: True
+  * Create no window: False
+  * Environment variable for custom install location: `DiffEngine_Diffoniq`
+  * Supported binaries: .7z, .bmp, .docx, .epub, .gif, .jpeg, .jpg, .odt, .png, .pptx, .tif, .tiff, .webp, .xlsx, .zip
+
+#### Tool order:
+
+Use [tool order](diff-tool.order.md) to prioritise Diffoniq over other tools.
+
+```
+DiffTools.UseOrder(DiffTool.Diffoniq);
+```
+
+#### Notes:
+
+ * [Command line reference](https://diffoniq.com/help/arguments.htm)
+
+#### Windows settings:
+
+  * Example target on left arguments:
+   ```
+   "targetFile.txt" "tempFile.txt"
+   ```
+  * Example target on right arguments:
+   ```
+   "tempFile.txt" "targetFile.txt"
+   ```
+  * Scanned paths:
+    * `%ProgramFiles%\Diffoniq\Diffoniq.exe`
+    * `%ProgramW6432%\Diffoniq\Diffoniq.exe`
+    * `%ProgramFiles(x86)%\Diffoniq\Diffoniq.exe`
+    * `%PATH%Diffoniq.exe`
+
 ### [ExamDiff](https://www.prestosoft.com/edp_examdiffpro.asp)
 
   * Cost: Paid

@@ -5,6 +5,7 @@
  * **[DeltaWalker](/docs/diff-tool.md#deltawalker)** Windows/OSX (Cost: Paid)
  * **[DiffEngineViewer](/docs/diff-tool.md#diffengineviewer)** Windows/OSX/Linux (Cost: Free)
  * **[Diffinity](/docs/diff-tool.md#diffinity)** Windows (Cost: Free with option to donate)
+ * **[Diffoniq](/docs/diff-tool.md#diffoniq)** Windows (Cost: Paid)
  * **[ExamDiff](/docs/diff-tool.md#examdiff)** Windows (Cost: Paid)
  * **[Guiffy](/docs/diff-tool.md#guiffy)** Windows/OSX (Cost: Paid)
  * **[Kaleidoscope](/docs/diff-tool.md#kaleidoscope)** OSX (Cost: Paid)

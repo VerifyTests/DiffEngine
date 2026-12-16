@@ -21,6 +21,7 @@
  * **[Meld](/docs/diff-tool.md#meld)** Windows/OSX/Linux (Cost: Free)
  * **[SublimeMerge](/docs/diff-tool.md#sublimemerge)** Windows/OSX/Linux (Cost: Paid)
  * **[VisualDiffer](/docs/diff-tool.md#visualdiffer)** OSX (Cost: Free)
+ * **[Diffoniq](/docs/diff-tool.md#diffoniq)** Windows (Cost: Paid)
  * **[CodeCompare](/docs/diff-tool.md#codecompare)** Windows (Cost: Free and Paid)
  * **[VisualStudioCode](/docs/diff-tool.md#visualstudiocode)** Windows/OSX/Linux (Cost: Free)
  * **[VisualStudio](/docs/diff-tool.md#visualstudio)** Windows (Cost: Paid and free options)
