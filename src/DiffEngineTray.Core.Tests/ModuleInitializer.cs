@@ -3,6 +3,7 @@ public static class ModuleInitializer
     [ModuleInitializer]
     public static void Initialize()
     {
+        VerifierSettings.AddExtraSettings(_ => _.OmitTrailingIndentSpace = true);
         DeclineToOpenAnIssue();
         MachineSettings.Ignore();
         KeepEnvironmentWritesInProcess();

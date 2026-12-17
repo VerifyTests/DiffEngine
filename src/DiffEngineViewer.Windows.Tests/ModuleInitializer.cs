@@ -10,6 +10,7 @@ public static class ModuleInitializer
         // For the application: the overload without threadScope sets it for the calling thread
         // alone, and no test runs on the thread a module initializer does.
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, threadScope: false);
+        VerifierSettings.AddExtraSettings(_ => _.OmitTrailingIndentSpace = true);
         MachineSettings.Ignore();
         VerifyWinForms.Initialize();
         // Effectively "the same pixels", rather than Verify's 0.98 default. A viewer screen is

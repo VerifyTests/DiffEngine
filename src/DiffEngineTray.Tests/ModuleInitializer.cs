@@ -4,6 +4,7 @@ public static class ModuleInitializer
     public static void Initialize()
     {
         ThrowRatherThanAsk();
+        VerifierSettings.AddExtraSettings(_ => _.OmitTrailingIndentSpace = true);
         DeclineToOpenAnIssue();
         MachineSettings.Ignore();
         VerifyWinForms.Initialize();
