@@ -678,6 +678,10 @@ public class PendingFilesDiffTests
             }
 
             server = bound;
+            // The operating system can hand out a port an earlier test found nobody on, and off
+            // Windows that is remembered for ten minutes: the first send would skip this owner
+            // and go through the launch gate, which does not fall back to a move when refused
+            ViewerClient.ForgetUnowned();
             previousPort = Environment.GetEnvironmentVariable(ViewerClient.PortVariable);
             previousRunning = DiffEngineTray.IsRunning;
             Environment.SetEnvironmentVariable(ViewerClient.PortVariable, server.Port.ToString());
