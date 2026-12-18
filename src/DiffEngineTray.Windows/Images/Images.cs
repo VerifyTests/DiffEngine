@@ -29,30 +29,40 @@ public static class Images
 
     static Lazy<Icon> active = LazyIcon("active.ico");
     static Lazy<Icon> defaultIcon = LazyIcon("default.ico");
-    static Lazy<Image> exit = LazyImage("exit.png");
-    static Lazy<Image> delete = LazyImage("delete.png");
-    static Lazy<Image> acceptAll = LazyImage("acceptAll.png");
-    static Lazy<Image> accept = LazyImage("accept.png");
-    static Lazy<Image> discard = LazyImage("discard.png");
-    static Lazy<Image> visualStudio = LazyImage("vs.png");
-    static Lazy<Image> folder = LazyImage("folder.png");
-    static Lazy<Image> options = LazyImage("cogs.png");
-    static Lazy<Image> link = LazyImage("link.png");
+    static Lazy<Image> exit = LazyGlyph("exit");
+    static Lazy<Image> delete = LazyGlyph("delete");
+    static Lazy<Image> acceptAll = LazyGlyph("acceptAll");
+    static Lazy<Image> accept = LazyGlyph("accept");
+    static Lazy<Image> discard = LazyGlyph("discard");
+    static Lazy<Image> visualStudio = LazyGlyph("solution");
+    static Lazy<Image> folder = LazyGlyph("folder");
+    static Lazy<Image> options = LazyGlyph("options");
+    static Lazy<Image> link = LazyGlyph("link");
+
+    /// <summary>
+    /// The size a menu draws its images at: 16 logical pixels, scaled by the system DPI the process is
+    /// aware of (SystemAware, set in Program). Picked at that size, a glyph is drawn as rendered rather
+    /// than scaled from another.
+    /// </summary>
+    static Lazy<int> glyphSize = new(() =>
+    {
+        using var graphics = Graphics.FromHwnd(IntPtr.Zero);
+        return (int) Math.Round(16 * graphics.DpiX / 96);
+    });
 
     static Lazy<Icon> LazyIcon(string name) =>
         new(() =>
         {
-            using var stream = GetStream(name);
+            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"DiffEngineTray.Images.{name}")!;
             return new Icon(stream);
         });
 
-    static Lazy<Image> LazyImage(string name) =>
+    static Lazy<Image> LazyGlyph(string name) =>
         new(() =>
         {
-            using var stream = GetStream(name);
-            return Image.FromStream(stream);
+            // Copied out of the decoded image, which GDI+ needs its stream open for as long as it lives.
+            using var stream = new MemoryStream(TrayPictures.Glyph(name, glyphSize.Value)!);
+            using var decoded = Image.FromStream(stream);
+            return new Bitmap(decoded);
         });
-
-    static Stream GetStream(string name) =>
-        Assembly.GetExecutingAssembly().GetManifestResourceStream($"DiffEngineTray.Images.{name}")!;
 }

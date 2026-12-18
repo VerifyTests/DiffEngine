@@ -8,6 +8,8 @@
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="EmptyFiles" Version="8.20.1" />
     <PackageVersion Include="GeoConvert" Version="3.0.0" />
+    <PackageVersion Include="IconifyBundle" Version="1.5.0" />
+    <PackageVersion Include="IconifyBundle.Lucide" Version="1.5.0" />
     <PackageVersion Include="MarkdownSnippets.MsBuild" Version="31.0.0" />
     <PackageVersion Include="Morph" Version="1.47.0" />
     <PackageVersion Include="Morph.PDFium" Version="1.8.0" />

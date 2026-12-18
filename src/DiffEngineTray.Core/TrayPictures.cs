@@ -1,7 +1,7 @@
 /// <summary>
-/// The Windows head's pictures, which the core embeds as well for the heads with no WinForms: the
-/// icons as the PNGs macOS takes and the bitmaps a Linux tray's pixels are read from, and the
-/// menu's glyphs as the PNGs they are, which dbusmenu and AppKit both take as they are.
+/// The tray's pictures for every head: the icons, which the Windows head embeds and the core embeds as
+/// well as the PNGs macOS takes and the bitmaps a Linux tray's pixels are read from, and the menu's
+/// glyphs as PNGs, which WinForms, dbusmenu and AppKit all take as they are.
 /// </summary>
 static class TrayPictures
 {
@@ -10,17 +10,23 @@ static class TrayPictures
     static readonly byte[] defaultPng = Bytes("default.png");
     static readonly byte[] activePng = Bytes("active.png");
 
-    public static IReadOnlyDictionary<string, byte[]> Glyphs { get; } = new Dictionary<string, byte[]>
+    // Lucide has no Visual Studio logo, so the solution item keeps its own picture, at the one size it has.
+    static readonly byte[] solutionPng = Bytes("vs.png");
+
+    /// <summary>
+    /// The menu's glyphs by item name, rendered from Lucide at build time (IconifyBundleRasterSizes in
+    /// the project), so each comes at every size a menu asks for rather than scaled from one.
+    /// </summary>
+    static readonly Dictionary<string, IconifyBundle.Icon> glyphs = new()
     {
-        ["exit"] = Bytes("exit.png"),
-        ["options"] = Bytes("cogs.png"),
-        ["folder"] = Bytes("folder.png"),
-        ["link"] = Bytes("link.png"),
-        ["solution"] = Bytes("vs.png"),
-        ["delete"] = Bytes("delete.png"),
-        ["accept"] = Bytes("accept.png"),
-        ["acceptAll"] = Bytes("acceptAll.png"),
-        ["discard"] = Bytes("discard.png")
+        ["exit"] = IconifyBundle.Lucide.LogOut,
+        ["options"] = IconifyBundle.Lucide.Settings,
+        ["folder"] = IconifyBundle.Lucide.FolderOpen,
+        ["link"] = IconifyBundle.Lucide.Link,
+        ["delete"] = IconifyBundle.Lucide.CircleX,
+        ["accept"] = IconifyBundle.Lucide.CircleCheck,
+        ["acceptAll"] = IconifyBundle.Lucide.CheckCheck,
+        ["discard"] = IconifyBundle.Lucide.CircleMinus
     };
 
     /// <summary>
@@ -36,10 +42,26 @@ static class TrayPictures
         icon == TrayIcon.Active ? activePng : defaultPng;
 
     /// <summary>
-    /// 24 pixels whatever size is asked for, the size the Windows menu draws them at.
+    /// The glyph at <paramref name="size" /> pixels, or the smallest rendered size above it (the largest
+    /// for a size beyond them all), so a menu scales a glyph down if at all. The solution's logo is 24
+    /// pixels whatever is asked for.
     /// </summary>
-    public static byte[]? Glyph(string name, int size) =>
-        Glyphs.GetValueOrDefault(name);
+    public static byte[]? Glyph(string name, int size)
+    {
+        if (name == "solution")
+        {
+            return solutionPng;
+        }
+
+        if (!glyphs.TryGetValue(name, out var icon))
+        {
+            return null;
+        }
+
+        var sizes = icon.PngSizes;
+        var pick = sizes.Where(_ => _ >= size).DefaultIfEmpty(sizes.Max()).Min();
+        return icon.Png(pick).ToArray();
+    }
 
     static byte[] Bytes(string name)
     {
