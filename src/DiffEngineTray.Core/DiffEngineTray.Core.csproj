@@ -11,17 +11,30 @@
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!--
+    The menu's glyphs, rendered from Lucide at build time into this assembly. The Windows menu draws
+    them at 16 logical pixels, so these are the sizes it reaches from 100% to 200% scaling; above
+    that it scales the 32 up. The 16 is also what the Linux and macOS menus ask for. Every size
+    costs bytes in the tray, so none is listed that a common scale does not reach. IconifyBundle is
+    referenced build-time only (below), so the generator embeds the glyphs and the Icon type they
+    are read through, and the tray ships no IconifyBundle assembly.
+    -->
+    <IconifyBundleRasterSizes>16;20;24;32</IconifyBundleRasterSizes>
+    <IconifyBundleRasterColor>#000000</IconifyBundleRasterColor>
   </PropertyGroup>
 
   <ItemGroup>
     <Using Include="DiffEngine" />
     <Using Include="PlatformHeads" />
     <PackageReference Include="PlatformHeads.Core" />
+    <PackageReference Include="IconifyBundle" PrivateAssets="all" IncludeAssets="build;buildtransitive" />
+    <PackageReference Include="IconifyBundle.Lucide" PrivateAssets="all" IncludeAssets="build;buildtransitive" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Sinks.File" />
     <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
     <ProjectReference Include="..\DiffEngine\DiffEngine.csproj" />
-    <!-- The Windows head's pictures, under the names it embeds them by, for the heads with no WinForms. -->
+    <!-- The Windows head's pictures, under the names it embeds them by, for the heads with no WinForms:
+         the tray icons, and the Visual Studio logo, which Lucide has no glyph for. -->
     <EmbeddedResource Include="..\DiffEngineTray.Windows\Images\*.ico;..\DiffEngineTray.Windows\Images\*.png"
                       LinkBase="Images"
                       LogicalName="DiffEngineTray.Images.%(Filename)%(Extension)" />
