@@ -11,9 +11,9 @@
     <PackageVersion Include="IconifyBundle" Version="1.5.0" />
     <PackageVersion Include="IconifyBundle.Lucide" Version="1.5.0" />
     <PackageVersion Include="MarkdownSnippets.MsBuild" Version="31.0.0" />
-    <PackageVersion Include="Morph" Version="1.47.0" />
+    <PackageVersion Include="Morph" Version="1.48.1" />
     <PackageVersion Include="Morph.PDFium" Version="1.8.0" />
-    <PackageVersion Include="Morph.Skia" Version="1.47.0" />
+    <PackageVersion Include="Morph.Skia" Version="1.48.1" />
     <!--
     Pinned with its Linux natives, which DiffEngineViewer.Documents references directly: SkiaSharp
     refuses a native library from another version, and the managed half arrives transitively
