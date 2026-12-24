@@ -16,6 +16,21 @@ Built binaries are committed to `src/DiffEngineViewer.Mac/runtimes/{rid}/native/
 `dotnet build` produces a shippable package and contributors never need Xcode. Regenerate them with
 the `build-native` workflow, which opens a PR.
 
+## Tests
+
+```
+swift test
+```
+
+`Tests/DeviewTests` covers what this head does with input: the keymap, clicks, dragging a picture,
+a selection or the splitter, the queue events wait in, and the menu bar. Each test draws a frame
+into a bitmap, hands the view the `NSEvent`s a window would have, and reads what the next
+`deview_poll_input` would hand over. No window is made, so they need no window server, and what
+does need one is not covered: popping a context menu, the event pump, and showing and hiding.
+
+The macOS leg of the `unix` job in `build.yml` runs them. How a frame looks is not tested here but
+by `PixelTests` on the managed side, through `deview_capture`.
+
 ## Notes
 
 `Sources/CDeview` exists only to import `deview.h`. Swift does not guarantee struct layout, so the

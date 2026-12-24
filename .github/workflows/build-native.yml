@@ -15,14 +15,18 @@ name: Build native
 # universal dylib, and the pull request with the binaries. BuildMonitor had a copy of it, and
 # three fixes made here were waiting to be found again there.
 # The tag is the one native/CMakeLists.txt fetches and Directory.Packages.props names.
+#
+# Not for the Swift tests, which are in no binary: build.yml's macOS job runs them.
 on:
   push:
     paths:
       - 'native/**'
+      - '!native/swift/Tests/**'
       - '.github/workflows/build-native.yml'
   pull_request:
     paths:
       - 'native/**'
+      - '!native/swift/Tests/**'
   workflow_dispatch:
     inputs:
       commit:

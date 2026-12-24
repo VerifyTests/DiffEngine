@@ -285,8 +285,13 @@ the comment there about not caching "nothing staged" asks for.
   its own size is drawn from a copy at that size (`reduced`), made on the work queue in the fitted
   copy's slot, except in a capture, past its own size, or when both panes name one picture. None
   of this head can be compiled or run from Windows: the macOS leg of CI's `unix` job is the first build, and
-  its OSX baselines come from that job's `received-*` artifacts. That job only captures, so it
-  exercises none of the clip test and none of `reduced`. A picture or a scaled copy that lands
+  its OSX baselines come from that job's `received-*` artifacts. Its pixel snapshots only capture,
+  so they exercise none of the clip test and none of `reduced`, and send no input. What the view
+  makes of input is `native/swift/Tests/DeviewTests`, which the same job runs with `swift test`:
+  real `NSEvent`s handed to a `ViewerView` drawn into a bitmap, and what the next poll would hand
+  over read back. No window is made, so popping a menu, the pump and hiding are still untested. A
+  test that draws a picture draws the frame as a capture first (`ViewTestCase.draw`), since the
+  view's own draw only starts the decode. A picture or a scaled copy that lands
   during a draw clipped to less than the window is owed a whole redraw, which `takeFinished`
   reports at the next present. The pump returns as soon as an event leaves input, and waits a
   tenth of a second for a window that is ordered out, miniaturised or covered, which the managed
