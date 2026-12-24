@@ -179,6 +179,13 @@ jobs:
           cp "$bin/libdiffengine_viewer.dylib" src/DiffEngineViewer.Mac/runtimes/osx-arm64/native/
           cp "$bin/libdiffengine_tray.dylib" src/DiffEngineTray.Mac/runtimes/osx-arm64/native/
 
+      # What the macOS head does with keys, clicks and drags, and its menus. The pixel snapshots
+      # below draw a frame and send it nothing, so without this that half was only ever compiled.
+      # A debug build, which @testable needs, beside the release one above and not in its place.
+      - name: Test native renderer
+        if: runner.os == 'macOS'
+        run: swift test --package-path native/swift
+
       # Release-NotWindows drops the WinForms tray and its tests from the solution.
       - name: Build
         run: dotnet build src --configuration Release-NotWindows

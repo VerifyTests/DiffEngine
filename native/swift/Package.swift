@@ -37,5 +37,8 @@ let package = Package(
             name: "Detray",
             dependencies: [
                 .product(name: "PlatformHeadsMacTray", package: "PlatformHeads")
-            ])
+            ]),
+        // What the head does with input: keys, clicks, drags, the queue they wait in and the
+        // menus. The pixel snapshots draw a frame and send nothing, so they reach none of it.
+        .testTarget(name: "DeviewTests", dependencies: ["Deview", "CDeview"])
     ])
