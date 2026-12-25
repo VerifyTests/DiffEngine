@@ -25,7 +25,7 @@
     <PackageVersion Include="PlatformHeads.Core" Version="0.23.0" />
     <PackageVersion Include="PlatformHeads.Linux" Version="0.23.0" />
     <PackageVersion Include="PlatformHeads.Mac" Version="0.23.0" />
-    <PackageVersion Include="PlatformHeads.WindowsForms" Version="0.22.0" />
+    <PackageVersion Include="PlatformHeads.WindowsForms" Version="0.23.0" />
     <PackageVersion Include="Polyfill" Version="12.1.0" />
     <PackageVersion Include="ProjectDefaults" Version="1.0.195" />
     <PackageVersion Include="Squash" Version="2.2.0" />
