@@ -3,7 +3,7 @@ using System.Runtime.Loader;
 /// <summary>
 /// The documents folder beside the viewer, when there is one: how PDFs and Office files become
 /// text and pages, and SVGs pictures. The dotnet tool packages and the copy inside DiffEngineTray
-/// carry it; the copy bundled in DiffEngine does not, because Skia, PDFium and the OpenXml SDK are
+/// carry it; the copy bundled in DiffEngine does not, because Skia, PDFium and OfficeOpenXml are
 /// tens of MB per RID against the one to three the viewer itself is.
 /// <para>
 /// Found by the file being there, and loaded on first use rather than at startup: on the thread

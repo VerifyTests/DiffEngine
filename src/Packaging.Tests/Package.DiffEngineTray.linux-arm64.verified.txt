@@ -20,14 +20,13 @@ tools/net11.0/linux-arm64/Tmds.DBus.Protocol.dll
 tools/net11.0/linux-arm64/viewer/documents/AngleSharp.dll
 tools/net11.0/linux-arm64/viewer/documents/DiffEngineViewer.Documents.deps.json
 tools/net11.0/linux-arm64/viewer/documents/DiffEngineViewer.Documents.dll
-tools/net11.0/linux-arm64/viewer/documents/DocumentFormat.OpenXml.Framework.dll
-tools/net11.0/linux-arm64/viewer/documents/DocumentFormat.OpenXml.dll
 tools/net11.0/linux-arm64/viewer/documents/ExCSS.dll
 tools/net11.0/linux-arm64/viewer/documents/GeoConvert.dll
 tools/net11.0/linux-arm64/viewer/documents/HarfBuzzSharp.dll
 tools/net11.0/linux-arm64/viewer/documents/Morph.PDFium.dll
 tools/net11.0/linux-arm64/viewer/documents/Morph.Skia.dll
 tools/net11.0/linux-arm64/viewer/documents/Morph.dll
+tools/net11.0/linux-arm64/viewer/documents/OfficeOpenXml.dll
 tools/net11.0/linux-arm64/viewer/documents/ShimSkiaSharp.dll
 tools/net11.0/linux-arm64/viewer/documents/SkiaSharp.dll
 tools/net11.0/linux-arm64/viewer/documents/Svg.Animation.dll

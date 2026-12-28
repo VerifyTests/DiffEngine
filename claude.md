@@ -415,7 +415,7 @@ the comment there about not caching "nothing staged" asks for.
   unchanged for as long as a page takes. On Linux it turns by being there: a frame with a spinner
   in it differs from the one before, so frames go on being built and drawn while one is up.
 - Documents (PDF, docx, xlsx, pptx, and SVG and maps drawn beside their text) need **`src/DiffEngineViewer.Documents`**,
-  a separate assembly with Morph, Morph.PDFium, Skia, GeoConvert and the OpenXml SDK behind it: tens of MB per
+  a separate assembly with Morph, Morph.PDFium, Skia, GeoConvert and OfficeOpenXml behind it: tens of MB per
   RID. So it ships only in a `documents/` folder of the three tool packages and of each RID's tray
   package (at `viewer/documents/`, which the viewer beside it finds one directory up), never in
   DiffEngine's bundle. `Documents.targets` adds it, and only to RID-less builds and to the tray

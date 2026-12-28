@@ -15,14 +15,13 @@ tools/net11.0/any/PlatformHeads.WindowsForms.dll
 tools/net11.0/any/documents/AngleSharp.dll
 tools/net11.0/any/documents/DiffEngineViewer.Documents.deps.json
 tools/net11.0/any/documents/DiffEngineViewer.Documents.dll
-tools/net11.0/any/documents/DocumentFormat.OpenXml.Framework.dll
-tools/net11.0/any/documents/DocumentFormat.OpenXml.dll
 tools/net11.0/any/documents/ExCSS.dll
 tools/net11.0/any/documents/GeoConvert.dll
 tools/net11.0/any/documents/HarfBuzzSharp.dll
 tools/net11.0/any/documents/Morph.PDFium.dll
 tools/net11.0/any/documents/Morph.Skia.dll
 tools/net11.0/any/documents/Morph.dll
+tools/net11.0/any/documents/OfficeOpenXml.dll
 tools/net11.0/any/documents/ShimSkiaSharp.dll
 tools/net11.0/any/documents/SkiaSharp.dll
 tools/net11.0/any/documents/Svg.Animation.dll

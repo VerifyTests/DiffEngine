@@ -8,8 +8,8 @@
     into the output along with a deps.json, which is what AssemblyDependencyResolver reads.
 
     Only the dotnet tool packages and the copy inside DiffEngineTray carry it. The copy bundled in
-    DiffEngine does not, which is the point of it being a separate assembly: Skia, PDFium and the
-    OpenXml SDK are tens of MB per RID, against one to three for the viewer itself.
+    DiffEngine does not, which is the point of it being a separate assembly: Skia, PDFium and
+    OfficeOpenXml are tens of MB per RID, against one to three for the viewer itself.
     -->
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <IsPackable>false</IsPackable>
